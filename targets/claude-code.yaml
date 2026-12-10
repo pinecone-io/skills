@@ -36,6 +36,7 @@ include:
   - help
   - mcp
   - n8n
+  - postgres
   - query
   - quickstart
 
@@ -59,6 +60,8 @@ frontmatter:
     allowed-tools: "Read"
   n8n:
     allowed-tools: "Write, Read"
+  postgres:
+    allowed-tools: "Bash, Read"
   query:
     allowed-tools: "Bash, Read"
   quickstart:

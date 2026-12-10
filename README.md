@@ -28,6 +28,7 @@ Using Claude Code? Try our [official plugin](https://github.com/pinecone-io/pine
 | [`pinecone-full-text-search`](skills/pinecone-full-text-search/SKILL.md) | Build a full-text-search index — schema design, safe bulk ingestion, and query construction (`text` / `query_string` / dense / sparse scoring with text-match and metadata filters) |
 | [`pinecone-docs`](skills/pinecone-docs/SKILL.md) | Curated links to official Pinecone documentation, organized by topic |
 | [`pinecone-n8n`](skills/pinecone-n8n/SKILL.md) | Build n8n workflows with the Pinecone Assistant node or Pinecone Vector Store node, including best practices and full workflow JSON generation |
+| [`pinecone-postgres`](skills/pinecone-postgres/SKILL.md) | Set up and use pg_pinecone, Pinecone's Postgres extension, on a pgvector column; troubleshoot it, and report or upvote pg_pinecone issues |
 | [`pinecone-help`](skills/pinecone-help/SKILL.md) | Overview of all skills and what you need to get started |
 
 ---
