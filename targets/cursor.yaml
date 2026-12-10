@@ -36,6 +36,7 @@ include:
   - help
   - mcp
   - n8n
+  - postgres
   - query
   - quickstart
 

@@ -44,7 +44,7 @@ skills. The exception is `query`, where the cursor copy has diverged — see
 in prose, package names, URLs, and index names, and a global replace corrupts
 content silently.
 
-A cross-reference is only rewritten when the matched text is one of the nine
+A cross-reference is only rewritten when the matched text is one of the
 `include` slugs prefixed by `pinecone-`, and the match is bounded by a non-word
 character on both sides. Concretely:
 
@@ -154,7 +154,7 @@ legitimately *ahead* of base: `create.py` in the Claude plugin was, for months.
    exact regression test. It replaces paid evals for that target.
 2. **Idempotence.** Building twice produces identical bytes.
 3. **Round-trip on names.** Every rendered `name:` matches the target's live
-   value for all nine skills.
+   value for every included skill.
 
 ## Known deltas
 
