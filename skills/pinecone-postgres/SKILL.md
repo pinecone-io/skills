@@ -37,11 +37,12 @@ existing vector column and SQL keep working, now backed by a pg_pinecone index.
    Postgres major version, every `vector(n)` column, and every existing `USING hnsw` or `ivfflat`
    index with its operator class. Read config, not secrets: do not open real `.env` files.
 2. **Pick the install path.** Ask the user before changing the image or data volume of a database
-   that holds data they care about.
+   that holds data they care about. Never delete data (a data volume, a table, a remote Pinecone
+   index) without the user's explicit yes.
    - **Postgres in Docker that the project controls:** switch the image to
      `pineconeteam/pg_pinecone:pg17` or `:pg18` (it includes pgvector). A data directory only opens
      on the major version that created it, so a project on Postgres 16 or older needs a dump and
-     restore or a fresh volume.
+     restore. Offer a fresh volume only if the user confirms the data can be lost.
    - **A server the user manages:** a release build, PGXN or Postgres.app (see Install below).
    - **A managed Postgres service** (Amazon RDS, Cloud SQL, Azure and the like) can load only the
      extensions the provider ships. If it does not offer pg_pinecone, say so plainly, offer to run
@@ -77,9 +78,15 @@ existing vector column and SQL keep working, now backed by a pg_pinecone index.
 ### Handling the Pinecone API key
 
 Only `remote`, `track_docs` and Pinecone Inference (`pinecone.embed`, `pinecone.rerank`) need a key.
-Check that `PINECONE_API_KEY` is set in the environment rather than assuming it; if it is not, ask
-the user to create one at https://app.pinecone.io/?sessionType=signup and export it. Never write the
-key into a migration, a committed file or a command's arguments, where other processes can read it.
+Check that `PINECONE_API_KEY` is set without printing its value:
+
+```bash
+[ -n "$PINECONE_API_KEY" ] && echo "PINECONE_API_KEY is set" || echo "PINECONE_API_KEY is missing"
+```
+
+If it is missing, ask the user to create one at https://app.pinecone.io/?sessionType=signup and
+export it. Never print, log or echo the key, and never write it into a migration, a committed file
+or a command's arguments, where other processes can read it.
 Store it from the environment; psql reads it inside the session:
 
 ```bash
