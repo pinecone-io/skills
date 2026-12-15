@@ -22,7 +22,7 @@ If the user has a legacy integrated index (from `create_index_for_model`) alread
 2. Summarize what you see in chat. Be concrete:
    - "Your file has N records."
    - "Each record has fields: A (string, ~X chars), B (string, up to Y chars), C (number), D (looks like a list/array)."
-   - "I noticed: <one or two specific observations — duplicates, unusual values, field with very wide variance, etc.>"
+   - "I noticed: `<one or two specific observations — duplicates, unusual values, field with very wide variance, etc.>`"
 
 **ASK the user** (one chat turn, numbered):
 1. "Is this what you expected, or are there fields I should ignore / rename?"

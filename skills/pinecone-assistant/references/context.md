@@ -30,7 +30,7 @@ Get raw context snippets from an assistant's knowledge base without generating a
 ## Interpreting Results
 
 - **Score:** Higher (closer to 1.0) = more relevant
-- **Low scores (<0.5):** Weak match, assistant may need more relevant documents, or query is too broad/specific
+- **Low scores (below 0.5):** Weak match, assistant may need more relevant documents, or query is too broad/specific
 
 ## Troubleshooting
 
