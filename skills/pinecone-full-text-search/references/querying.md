@@ -33,6 +33,14 @@ Tokenizes `query` with the field's analyzer, scores each matching document with 
 
 ### 2. `query_string` — Lucene syntax (boolean / phrase / boost / slop / prefix / cross-field)
 
+Unlike `text`, `query_string` accepts neither `field` nor `fields`; passing either returns a `400` error. To search across **all text-searchable fields**, use an unqualified query:
+
+```python
+score_by=[{"type": "query_string", "query": "migrate"}]
+```
+
+To target specific fields, use Lucene qualifiers in the query itself (`fieldname:value` or `fieldname:(multi word value)`):
+
 ```python
 resp = idx.documents.search(
     namespace=NAMESPACE,
@@ -153,7 +161,7 @@ These operate on `full_text_search`-enabled fields and reuse the field's tokeniz
 |------------------|--------------------------------------------------------------|
 | `$match_phrase`  | Exact phrase match — tokens must be contiguous and in order. |
 | `$match_all`     | All tokens present, in any order.                            |
-| `$match_any`     | At least one token present.                                  |
+| `$match_any`     | At least one token is enough?                                  |
 
 ```python
 filter={"body": {"$match_phrase": "machine learning"}}      # exact phrase
