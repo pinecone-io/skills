@@ -25,7 +25,7 @@ Manage Pinecone from the terminal. The CLI is especially valuable for vector ope
 ### Install (macOS)
 ```bash
 brew tap pinecone-io/tap
-brew install pinecone-io/tap/pinecone
+brew install --cask pinecone-io/tap/pinecone
 ```
 
 Other platforms (Linux, Windows) — download from [GitHub Releases](https://github.com/pinecone-io/cli/releases).
