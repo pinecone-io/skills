@@ -74,7 +74,7 @@ The browser must be on the same machine as the agent, because the callback is to
 Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file in the project root (where scripts run and Cursor's `envFile` points), without printing it. If `.env` already has a `PINECONE_API_KEY=` line, stop and ask the user instead of adding a second. Run from the project root, which also holds the `.gitignore`:
 
 ```bash
-grep -qx '.env' .gitignore 2>/dev/null || echo '.env' >> .gitignore
+git check-ignore -q .env 2>/dev/null || grep -qxF '.env' .gitignore 2>/dev/null || printf '\n.env\n' >> .gitignore
 key=$(pc api-key create --name agent-sdk-key --json | jq -er '.value') && printf 'PINECONE_API_KEY=%s\n' "$key" >> .env && chmod 600 .env
 ```
 
