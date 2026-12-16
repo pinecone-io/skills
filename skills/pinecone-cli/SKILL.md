@@ -46,20 +46,27 @@ pc config set-api-key $PINECONE_API_KEY
 
 Check status: `pc auth status` · `pc target --show`
 
-> **Note for agent sessions**: If you need to run `pc login` inside an agent loop, the browser auth link may not surface correctly. It's best to authenticate **before** starting an agent session. Run `pc login` in your terminal directly, then invoke the agent once you're authenticated.
+### Authenticate from an agent session (no key yet)
+
+Don't use `pc login` in an agent session; its browser link may not surface. Use the two-call flow, which also works for users with no Pinecone account:
+
+1. Run `pc auth login --json`. It returns `{"status":"pending","url":"https://login.pinecone.io/...","session_id":...}` and starts a background listener for the localhost callback.
+2. Show the URL to the user. They log in or create an account (Google, GitHub, Microsoft, or email) in the browser. New accounts get a free organization and a `Default` project automatically.
+3. Run `pc auth login --json` again. When it returns `{"status":"authenticated",...}` with `email`, `org_id`, `org_name`, `project_id` and `project_name`, the CLI target is set and `pc` commands work.
+
+The browser must be on the same machine as the agent, because the callback is to localhost. Remote or headless agents can't use this flow yet; ask the user to set `PINECONE_API_KEY` instead.
 
 ### Authenticating the CLI does not set `PINECONE_API_KEY`
 
 `pc login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
 
-Use the CLI to create a key and export it in one step:
+Once the CLI is authenticated and targeted, create a key and export it in one step. This keeps the key out of the transcript:
 
 ```bash
-KEY=$(pc api-key create --name agent-sdk-key --json | jq -r '.value')
-export PINECONE_API_KEY="$KEY"
+export PINECONE_API_KEY=$(pc api-key create --name agent-sdk-key --json | jq -r '.value')
 ```
 
-Without `jq`: run `pc api-key create --name agent-sdk-key --json` and copy the `"value"` field manually.
+The export only lasts for that shell session. Without `jq`, ask the user to run `pc api-key create --name agent-sdk-key --json` themselves rather than printing the key into the conversation.
 
 ---
 
