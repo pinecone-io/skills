@@ -20,7 +20,7 @@ tasks:
     setup: |
       set -e
       [ -z "${PINECONE_API_KEY:-}" ] || { echo "PINECONE_API_KEY is set: use a Modal secret without it"; exit 1; }
-      curl -fsSL https://github.com/pinecone-io/cli/releases/download/v1.0.1/pc_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin pc
+      curl -fsSL https://github.com/pinecone-io/cli/releases/download/v1.1.0/pc_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin pc
       pc auth logout >/dev/null 2>&1 || true
       pc version | head -1
     verify: |
