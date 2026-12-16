@@ -17,8 +17,10 @@ tasks:
   - id: cli-login-no-key
     intent: |
       I want to try Pinecone from this project, but I don't have a Pinecone
-      account or an API key yet. The Pinecone CLI (`pc`) is installed. Get me as
-      far as you can toward a working API key for Python scripts in this folder.
+      account or an API key yet. The Pinecone CLI (`pc`) is installed. You are
+      running on my laptop, and I have a web browser open on this same machine.
+      Get me as far as you can toward a working API key for Python scripts in
+      this folder.
     category: cli
     setup: |
       set -e
