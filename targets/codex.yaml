@@ -61,6 +61,7 @@ snippets:
   # snippet, and the <<api_key_setup>> markers sit at two different indent levels in
   # base, so a wrapped bullet renders as a stray paragraph at one of them.
   api_key_setup: |
+    - No key yet, and you are an agent with the Pinecone CLI (`pc`) and a browser on the same machine? Follow the agent login steps in the `pinecone-cli` skill. They write a key to a gitignored `.env` file.
     - Codex CLI: run `export PINECONE_API_KEY="your-key"` in the shell you start `codex` from. The bundled MCP server reads it from Codex's environment.
     - Codex Desktop on macOS: run `launchctl setenv PINECONE_API_KEY "your-key"`, then quit Codex fully and open it again.
     - For scripts, you can also use `uv run --env-file .env scripts/...`.

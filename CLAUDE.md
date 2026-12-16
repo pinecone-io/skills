@@ -13,7 +13,8 @@ Plugin repos receive generated output. `tools/build.py` renders this tree per ta
 Add a snippet only where the targets truly differ. If one wording is right everywhere, it belongs in base.
 
 **Never assume `PINECONE_API_KEY` is inherited.** Always check first. If not set:
-- Tell the user to `export PINECONE_API_KEY=...` (terminal envs)
+- If the user has no key and you have the Pinecone CLI plus a browser on the same machine: `pc auth login --json`, show the URL, run it again, then append a key to a gitignored `.env` in the project root without printing it (see the `cli` skill)
+- Otherwise tell the user to `export PINECONE_API_KEY=...` (terminal envs)
 - Or create a `.env` file and run scripts with `uv run --env-file .env scripts/...` (IDE envs that don't inherit shell vars)
 
 **MCP-dependent skills must say so.** If a skill requires MCP, state it in the description and fail fast with a helpful message if tools aren't available.

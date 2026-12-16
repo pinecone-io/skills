@@ -46,20 +46,46 @@ pc config set-api-key $PINECONE_API_KEY
 
 Check status: `pc auth status` · `pc target --show`
 
-> **Note for agent sessions**: If you need to run `pc login` inside an agent loop, the browser auth link may not surface correctly. It's best to authenticate **before** starting an agent session. Run `pc login` in your terminal directly, then invoke the agent once you're authenticated.
+### Authenticate from an agent session (no key yet)
+
+From an agent, always use `pc auth login --json`, not plain `pc login`. It works for users with no Pinecone account too. Check `pc auth status` first; if the CLI is already authenticated, skip the login.
+
+1. Run `pc auth login --json`. It returns `{"status":"pending","url":"https://login.pinecone.io/...","session_id":...}` and starts a background listener for the localhost callback.
+2. Show the URL to the user. They log in or create an account in the browser. New accounts get a free organization and a `Default` project automatically.
+3. After the user says they finished, run `pc auth login --json` again. It blocks until the browser callback arrives, for up to about 5 minutes after the first call. If it returns `pending` again (expired session, or a second login round for an organization that enforces SSO), show the user the new URL and repeat.
+4. Outcomes:
+   - `{"status":"authenticated",...,"project_id","project_name"}`: the CLI target is set. (On CLI older than v1.1.0 with an empty `project_id`, run `pc project create --name default --target` first.)
+   - `{"status":"already_authenticated",...}`: already logged in; continue.
+   - `{"status":"needs_project",...,"next_command"}`: authenticated, but the organization has no project. Run `next_command`; it creates a project and sets the target.
+   - `{"status":"error","code","message"}` (non-zero exit):
+     - `no_org`: run `pc organization list`, then `pc target --org "ORG_NAME"`.
+     - `auth_failed`: show the `message` to the user (for example, their email domain is claimed by SSO) and stop.
+     - `timeout`: start over with a fresh first call.
+     - `login_failed`: show the `message` to the user.
+
+This flow needs CLI v1.1.0 or newer. If `pc version` is older, upgrade first (`brew upgrade pinecone` or the install script from the GitHub release).
+
+The browser must be on the same machine as the agent, because the callback is to localhost. Remote or headless agents can't use this flow yet; ask the user to set `PINECONE_API_KEY` instead.
 
 ### Authenticating the CLI does not set `PINECONE_API_KEY`
 
 `pc login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
 
-Use the CLI to create a key and export it in one step:
+Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file in the project root (where scripts run and Cursor's `envFile` points), without printing it. Run from the project root, which also holds the `.gitignore`. First run these checks; if either prints STOP, do not continue, and ask the user instead:
 
 ```bash
-KEY=$(pc api-key create --name agent-sdk-key --json | jq -r '.value')
-export PINECONE_API_KEY="$KEY"
+command -v jq >/dev/null || echo "STOP: jq not installed; ask the user to create the key"
+grep -q '^PINECONE_API_KEY=' .env 2>/dev/null && echo "STOP: .env already has PINECONE_API_KEY; ask the user"
 ```
 
-Without `jq`: run `pc api-key create --name agent-sdk-key --json` and copy the `"value"` field manually.
+Only if neither printed STOP:
+
+```bash
+grep -qxF '.env' .gitignore 2>/dev/null || printf '\n.env\n' >> .gitignore
+key=$(pc api-key create --name agent-sdk-key --json | jq -er '.value') && printf 'PINECONE_API_KEY=%s\n' "$key" >> .env && chmod 600 .env
+```
+
+An `export` in an agent's shell command does not persist to later commands, the MCP server, or the user's shell. Instead run scripts with `uv run --env-file .env scripts/...`. Tell the user to run `set -a; source .env; set +a` in their own shell, or restart the agent or IDE, so the MCP server picks up the key.
 
 ---
 

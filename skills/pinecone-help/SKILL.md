@@ -17,8 +17,9 @@ Here's everything you need to get started and a summary of all available skills.
 
 ### Required
 - **Pinecone account** — free to create at https://app.pinecone.io/?sessionType=signup
-- **API key** — create one in the Pinecone console after signing up, then make it
-  available to this environment:
+- **API key** — create one in the Pinecone console after signing up (or use the
+  agent login below if there's no key yet), then make it available to this
+  environment:
   <<api_key_setup>>
 
 ### Optional (unlock more capabilities)
