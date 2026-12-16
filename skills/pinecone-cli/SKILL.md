@@ -54,8 +54,16 @@ From an agent, always use `pc auth login --json`, not plain `pc login`. It works
 2. Show the URL to the user. They log in or create an account in the browser. New accounts get a free organization and a `Default` project automatically.
 3. After the user says they finished, run `pc auth login --json` again. It blocks until the browser callback arrives, for up to about 5 minutes after the first call. If it returns `pending` again (expired session, or a second login round for an organization that enforces SSO), show the user the new URL and repeat.
 4. Outcomes:
-   - `{"status":"authenticated","email",...,"org_id","org_name","project_id","project_name"}`: the CLI target is set. If `project_id` is empty, run `pc project create --name default --target` before creating a key.
+   - `{"status":"authenticated",...,"project_id","project_name"}`: the CLI target is set. (On CLI older than v1.1.0 with an empty `project_id`, run `pc project create --name default --target` first.)
    - `{"status":"already_authenticated",...}`: already logged in; continue.
+   - `{"status":"needs_project",...,"next_command"}`: authenticated, but the organization has no project. Run `next_command`; it creates a project and sets the target.
+   - `{"status":"error","code","message"}` (non-zero exit):
+     - `no_org`: run `pc organization list`, then `pc target --org "ORG_NAME"`.
+     - `auth_failed`: show the `message` to the user (for example, their email domain is claimed by SSO) and stop.
+     - `timeout`: start over with a fresh first call.
+     - `login_failed`: show the `message` to the user.
+
+This flow needs CLI v1.1.0 or newer. If `pc version` is older, upgrade first (`brew upgrade pinecone` or the install script from the GitHub release).
 
 The browser must be on the same machine as the agent, because the callback is to localhost. Remote or headless agents can't use this flow yet; ask the user to set `PINECONE_API_KEY` instead.
 
