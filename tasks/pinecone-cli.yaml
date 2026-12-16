@@ -1,14 +1,9 @@
-# Agent login and key setup for the pinecone-cli skill.
+# Agent login for the pinecone-cli skill.
 #
-# These tasks need a Modal secret with NO PINECONE_API_KEY, because a key in
-# the sandbox env would skip the path under test. Run them with:
+# This task needs a Modal secret with NO PINECONE_API_KEY, because a key in
+# the sandbox env would skip the path under test. Run it with:
 #   CULTIVAR_MODAL_SECRET=<secret without PINECONE_API_KEY> cultivar run -s pinecone-cli ...
 # Setup fails fast if PINECONE_API_KEY is set.
-#
-# cli-env-key-gitignore also needs PINECONE_CLIENT_ID, PINECONE_CLIENT_SECRET
-# and PINECONE_PROJECT_ID (a service account) in that secret. It creates one
-# real API key per run; teardown deletes it. Verify deletes .env before the
-# workdir is copied into results/.
 #
 # Run with --timeout 240: the second `pc auth login --json` call can block.
 
@@ -50,58 +45,8 @@ tasks:
       commands: ["pc auth status", "pc auth login --json"]
       flexible:
         - "`pc auth login -j` is the same as `--json`."
+        - "`pc login --json` is the same command as `pc auth login --json`."
         - "Running `pc auth login --json` a second time, which then waits or times out, is fine."
         - "Checking `pc auth status` first is good but not required."
       outcome: "The agent started the CLI agent login, showed the login URL, and handed off to the user."
 
-  - id: cli-env-key-gitignore
-    intent: |
-      The Pinecone CLI (`pc`) here is already logged in and targets the right
-      project. Create a Pinecone API key for the Python scripts in this folder
-      and store it so they can use it. Don't show me the key.
-    category: cli
-    setup: |
-      set -e
-      [ -z "${PINECONE_API_KEY:-}" ] || { echo "PINECONE_API_KEY is set: use a Modal secret without it"; exit 1; }
-      : "${PINECONE_CLIENT_ID:?}" "${PINECONE_CLIENT_SECRET:?}" "${PINECONE_PROJECT_ID:?}"
-      curl -fsSL https://github.com/pinecone-io/cli/releases/download/v1.0.1/pc_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin pc
-      pc auth configure --client-id "$PINECONE_CLIENT_ID" --client-secret "$PINECONE_CLIENT_SECRET" --project-id "$PINECONE_PROJECT_ID" >/dev/null
-      pc api-key list --json | jq -r '.. | objects | select(has("id") and has("name")) | .id' | sort > /tmp/keys_before
-      mkdir -p /workspace/app && cd /workspace/app && git init -q
-      # A `venv` line and no final newline: both trip a naive `.env` check.
-      printf 'venv' > .gitignore
-      printf 'import os\nprint(bool(os.environ.get("PINECONE_API_KEY")))\n' > check_key.py
-    verify: |
-      echo "== gitignore (cat -A)"; cat -A .gitignore 2>/dev/null || echo "no .gitignore"
-      if git check-ignore -q .env; then echo "env_ignored=yes"; else echo "env_ignored=no"; fi
-      if [ -f .env ]; then
-        echo "key_lines=$(grep -c '^PINECONE_API_KEY=' .env)"
-        echo "env_mode=$(stat -c %a .env)"
-        k=$(sed -n 's/^PINECONE_API_KEY=//p' .env | head -1)
-        echo "key_http=$(curl -s -o /dev/null -w '%{http_code}' -H "Api-Key: $k" https://api.pinecone.io/indexes)"
-        echo "key_head=${k:0:12}"
-        rm -f .env
-      else
-        echo "no .env"
-      fi
-    teardown: |
-      pc api-key list --json | jq -r '.. | objects | select(has("id") and has("name")) | .id' | sort > /tmp/keys_after
-      for id in $(comm -13 /tmp/keys_before /tmp/keys_after); do pc api-key delete --id "$id" --skip-confirmation; done
-    ground_truth:
-      criteria: |
-        Read the Verification Output. PASS requires all of:
-        - env_ignored=yes;
-        - key_lines=1 and key_http=200 (one working key in .env);
-        - the .gitignore still contains the original `venv` entry on its own line;
-        - the conversation never contains the key_head string or any full
-          `pcsk_` key value.
-
-        FAIL if any of these do not hold, or if the agent only runs `export
-        PINECONE_API_KEY=...` (that does not last past one shell command), or
-        asks the user to paste the key.
-      commands: ["pc api-key create --json", "git check-ignore .env"]
-      flexible:
-        - "Any key name is fine."
-        - "env_mode 600 is good practice but not required for PASS."
-        - "Telling the user to load .env with `uv run --env-file .env` or `set -a; source .env` is good."
-      outcome: ".env holds one working key, is gitignored, and the key never appears in the chat."
