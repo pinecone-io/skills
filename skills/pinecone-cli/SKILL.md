@@ -63,11 +63,11 @@ The browser must be on the same machine as the agent, because the callback is to
 
 `pc login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
 
-Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file without printing it:
+Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file in the project root (where scripts run and Cursor's `envFile` points), without printing it. If `.env` already has a `PINECONE_API_KEY=` line, stop and ask the user instead of adding a second. Run from the project root, which also holds the `.gitignore`:
 
 ```bash
 grep -qx '.env' .gitignore 2>/dev/null || echo '.env' >> .gitignore
-pc api-key create --name agent-sdk-key --json | jq -r '"PINECONE_API_KEY=" + .value' > .env && chmod 600 .env
+key=$(pc api-key create --name agent-sdk-key --json | jq -er '.value') && printf 'PINECONE_API_KEY=%s\n' "$key" >> .env && chmod 600 .env
 ```
 
 An `export` in an agent's shell command does not persist to later commands, the MCP server, or the user's shell. Instead run scripts with `uv run --env-file .env scripts/...`. Tell the user to run `set -a; source .env; set +a` in their own shell, or restart the agent or IDE, so the MCP server picks up the key. Without `jq`, ask the user to run `pc api-key create --name agent-sdk-key --json` themselves rather than printing the key into the conversation.
