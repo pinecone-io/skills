@@ -81,7 +81,7 @@ grep -q '^PINECONE_API_KEY=' .env 2>/dev/null && echo "STOP: .env already has PI
 Only if neither printed STOP:
 
 ```bash
-grep -qxF '.env' .gitignore 2>/dev/null || printf '\n.env\n' >> .gitignore
+git check-ignore -q .env 2>/dev/null || grep -qxF '.env' .gitignore 2>/dev/null || printf '\n.env\n' >> .gitignore
 key=$(pc api-key create --name agent-sdk-key --json | jq -er '.value') && printf 'PINECONE_API_KEY=%s\n' "$key" >> .env && chmod 600 .env
 ```
 
