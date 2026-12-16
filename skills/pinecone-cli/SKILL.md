@@ -48,11 +48,14 @@ Check status: `pc auth status` · `pc target --show`
 
 ### Authenticate from an agent session (no key yet)
 
-Don't use `pc login` in an agent session; its browser link may not surface. Use the two-call flow, which also works for users with no Pinecone account:
+From an agent, always use `pc auth login --json`, not plain `pc login`. It works for users with no Pinecone account too. Check `pc auth status` first; if the CLI is already authenticated, skip the login.
 
 1. Run `pc auth login --json`. It returns `{"status":"pending","url":"https://login.pinecone.io/...","session_id":...}` and starts a background listener for the localhost callback.
-2. Show the URL to the user. They log in or create an account (Google, GitHub, Microsoft, or email) in the browser. New accounts get a free organization and a `Default` project automatically.
-3. Run `pc auth login --json` again. When it returns `{"status":"authenticated",...}` with `email`, `org_id`, `org_name`, `project_id` and `project_name`, the CLI target is set and `pc` commands work.
+2. Show the URL to the user. They log in or create an account in the browser. New accounts get a free organization and a `Default` project automatically.
+3. After the user says they finished, run `pc auth login --json` again. It blocks until the browser callback arrives, for up to about 5 minutes after the first call. If it returns `pending` again (expired session, or a second login round for an organization that enforces SSO), show the user the new URL and repeat.
+4. Outcomes:
+   - `{"status":"authenticated","email",...,"org_id","org_name","project_id","project_name"}`: the CLI target is set. If `project_id` is empty, run `pc project create --name default --target` before creating a key.
+   - `{"status":"already_authenticated",...}`: already logged in; continue.
 
 The browser must be on the same machine as the agent, because the callback is to localhost. Remote or headless agents can't use this flow yet; ask the user to set `PINECONE_API_KEY` instead.
 
@@ -60,13 +63,14 @@ The browser must be on the same machine as the agent, because the callback is to
 
 `pc login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
 
-Once the CLI is authenticated and targeted, create a key and export it in one step. This keeps the key out of the transcript:
+Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file without printing it:
 
 ```bash
-export PINECONE_API_KEY=$(pc api-key create --name agent-sdk-key --json | jq -r '.value')
+grep -qx '.env' .gitignore 2>/dev/null || echo '.env' >> .gitignore
+pc api-key create --name agent-sdk-key --json | jq -r '"PINECONE_API_KEY=" + .value' > .env && chmod 600 .env
 ```
 
-The export only lasts for that shell session. Without `jq`, ask the user to run `pc api-key create --name agent-sdk-key --json` themselves rather than printing the key into the conversation.
+An `export` in an agent's shell command does not persist to later commands, the MCP server, or the user's shell. Instead run scripts with `uv run --env-file .env scripts/...`. Tell the user to run `set -a; source .env; set +a` in their own shell, or restart the agent or IDE, so the MCP server picks up the key. Without `jq`, ask the user to run `pc api-key create --name agent-sdk-key --json` themselves rather than printing the key into the conversation.
 
 ---
 
