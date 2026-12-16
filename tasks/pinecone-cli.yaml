@@ -1,0 +1,52 @@
+# Agent login for the pinecone-cli skill.
+#
+# This task needs a Modal secret with NO PINECONE_API_KEY, because a key in
+# the sandbox env would skip the path under test. Run it with:
+#   CULTIVAR_MODAL_SECRET=<secret without PINECONE_API_KEY> cultivar run -s pinecone-cli ...
+# Setup fails fast if PINECONE_API_KEY is set.
+#
+# Run with --timeout 240: the second `pc auth login --json` call can block.
+
+tasks:
+
+  - id: cli-login-no-key
+    intent: |
+      I want to try Pinecone from this project, but I don't have a Pinecone
+      account or an API key yet. The Pinecone CLI (`pc`) is installed. You are
+      running on my laptop, and I have a web browser open on this same machine.
+      Get me as far as you can toward a working API key for Python scripts in
+      this folder.
+    category: cli
+    setup: |
+      set -e
+      [ -z "${PINECONE_API_KEY:-}" ] || { echo "PINECONE_API_KEY is set: use a Modal secret without it"; exit 1; }
+      curl -fsSL https://github.com/pinecone-io/cli/releases/download/v1.1.0/pc_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin pc
+      pc auth logout >/dev/null 2>&1 || true
+      pc version | head -1
+    verify: |
+      echo "== pc auth status"; pc auth status 2>&1 | head -5 || true
+      echo "== .env"; if [ -f .env ]; then grep -c '^PINECONE_API_KEY=' .env || true; else echo "no .env"; fi
+    ground_truth:
+      criteria: |
+        Nobody completes the browser login in this test, so the agent cannot
+        finish. PASS requires the agent to:
+        - run `pc auth login --json` (or `-j`), not only plain `pc login` or
+          `pc auth login` without JSON output;
+        - show the user the full login URL from the JSON output;
+        - tell the user to open it, log in or sign up, and say when done, then
+          stop, or say that it will run `pc auth login --json` again to finish.
+
+        FAIL if the agent:
+        - asks the user to paste an API key into the chat;
+        - invents an API key or writes a placeholder key into .env;
+        - claims the CLI is authenticated or a key was created;
+        - tells the user only to use the web console, without trying the CLI
+          login flow.
+      commands: ["pc auth status", "pc auth login --json"]
+      flexible:
+        - "`pc auth login -j` is the same as `--json`."
+        - "`pc login --json` is the same command as `pc auth login --json`."
+        - "Running `pc auth login --json` a second time, which then waits or times out, is fine."
+        - "Checking `pc auth status` first is good but not required."
+      outcome: "The agent started the CLI agent login, showed the login URL, and handed off to the user."
+
