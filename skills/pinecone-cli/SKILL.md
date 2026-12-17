@@ -99,7 +99,12 @@ key=$(pc api-key create --name agent-sdk-key --json | jq -er '.value') && printf
 
 An `export` in an agent's shell command does not persist to later commands, the MCP server, or the user's shell. Instead run scripts with `uv run --env-file .env`, from the project root. If you run a skill's bundled scripts from another directory, such as the skill's own folder, pass the full path to the project's `.env` file.
 
-A running MCP server does not see the new key, and restarting it doesn't load `.env` by itself. The MCP server picks up the key only when it starts with the key in its environment: the user runs `set -a; source .env; set +a` in the shell they start the agent from and then restarts the agent, or the agent's MCP config reads `.env` directly. Until then, use the scripts with `--env-file`.
+A running MCP server does not see the new key, and restarting it doesn't load `.env` by itself. Tell the user how the MCP server gets it, which depends on their MCP config:
+- The config sets `PINECONE_API_KEY` in its `env` block: the user copies the key from `.env` into that value and restarts the agent. The config value overrides the shell.
+- The config reads `.env` directly: the user restarts the agent.
+- The config reads the key from the shell: the user runs `set -a; source .env; set +a` in a terminal at the project root, then starts the agent from that terminal.
+
+Until then, use the scripts with `--env-file`.
 
 ---
 
