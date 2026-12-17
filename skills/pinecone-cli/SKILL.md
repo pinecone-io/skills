@@ -71,21 +71,40 @@ The browser must be on the same machine as the agent, because the callback is to
 
 `pc login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
 
-Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file in the project root (where scripts run and Cursor's `envFile` points), without printing it. Run from the project root, which also holds the `.gitignore`. First run these checks; if either prints STOP, do not continue, and ask the user instead:
+Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file in the project root (where scripts run and Cursor's `envFile` points), without printing it. Run from the project root, which also holds the `.gitignore`.
+
+The key goes in the project the CLI targets. Login picks an organization on its own when the user belongs to more than one, so show the target to the user and confirm it before you create the key:
+
+```bash
+pc target --show
+```
+
+To use a different project, run `pc target --org "ORG_NAME" --project "PROJECT_NAME"`.
+
+Then run these checks. If any prints STOP, do not continue, and ask the user instead:
 
 ```bash
 command -v jq >/dev/null || echo "STOP: jq not installed; ask the user to create the key"
-grep -q '^PINECONE_API_KEY=' .env 2>/dev/null && echo "STOP: .env already has PINECONE_API_KEY; ask the user"
+grep -qE '^[[:space:]]*(export[[:space:]]+)?PINECONE_API_KEY[[:space:]]*=' .env 2>/dev/null && echo "STOP: .env already has PINECONE_API_KEY; ask the user"
+git ls-files --error-unmatch .env >/dev/null 2>&1 && echo "STOP: .env is tracked by git, so a key written there could be committed; ask the user"
 ```
 
-Only if neither printed STOP:
+Only if none printed STOP:
 
 ```bash
 grep -qxF '.env' .gitignore 2>/dev/null || printf '\n.env\n' >> .gitignore
+if [ -s .env ] && [ -n "$(tail -c1 .env)" ]; then echo >> .env; fi
 key=$(pc api-key create --name agent-sdk-key --json | jq -er '.value') && printf 'PINECONE_API_KEY=%s\n' "$key" >> .env && chmod 600 .env
 ```
 
-An `export` in an agent's shell command does not persist to later commands, the MCP server, or the user's shell. Instead run scripts with `uv run --env-file .env scripts/...`. Tell the user to run `set -a; source .env; set +a` in their own shell, or restart the agent or IDE, so the MCP server picks up the key.
+An `export` in an agent's shell command does not persist to later commands, the MCP server, or the user's shell. Instead run scripts with `uv run --env-file .env`, from the project root. If you run a skill's bundled scripts from another directory, such as the skill's own folder, pass the full path to the project's `.env` file.
+
+A running MCP server does not see the new key, and restarting it doesn't load `.env` by itself. Tell the user how the MCP server gets it, which depends on their MCP config:
+- The config's `env` block sets `PINECONE_API_KEY` to a literal key: the user copies the key from `.env` into that value and restarts the agent. Don't read `.env` to do this yourself. The config value overrides the shell.
+- The config reads `.env` directly: the user restarts the agent.
+- The config reads the key from the shell, for example with `"PINECONE_API_KEY": "${PINECONE_API_KEY}"` or no `env` entry for it: the user runs `set -a; source .env; set +a` in a terminal at the project root, then starts the agent from that terminal.
+
+Until then, use the scripts with `--env-file`.
 
 ---
 

@@ -16,7 +16,7 @@ Before starting either path, verify the API key works by calling `list-indexes` 
 
 <<api_key_setup>>
 
-Then retry `list-indexes` to confirm.
+Then retry `list-indexes` to confirm. If the key came from agent login and the MCP server hasn't restarted with the key since, the retry still fails. In that case, don't treat the login as broken: use the bundled scripts for the rest of the path, with `--env-file` set to the project's `.env`. If you run them from the skill's folder, give the full path to that file.
 
 If the MCP isn't available, skip this check. The bundled scripts check for the key themselves and fail fast without it.
 

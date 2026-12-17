@@ -52,7 +52,7 @@ frontmatter: {}
 # plugin advertised `/pinecone:assistant-chat` and friends, none of which exist.
 snippets:
   api_key_setup: |
-    - No key yet, and you are an agent with the Pinecone CLI (`pc`) and a browser on the same machine? Follow the agent login steps in the `pinecone-cli` skill. They write a key to a gitignored `.env` file.
+    - No key yet, and you are an agent with the Pinecone CLI (`pc`) and a browser on the same machine? Follow the agent login steps in the `pinecone-cli` skill. They write a key to a gitignored `.env` file. The bundled MCP config reads that file through `envFile`, so restart Cursor after the key is written.
     - Add `PINECONE_API_KEY=your-key` to a `.env` file at your workspace root. The
       bundled MCP config reads it through Cursor's `envFile` field.
     - For scripts, either `export PINECONE_API_KEY="your-key"` in your terminal or
