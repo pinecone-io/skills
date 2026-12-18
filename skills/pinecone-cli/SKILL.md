@@ -34,7 +34,7 @@ Other platforms (Linux, Windows) — download from [GitHub Releases](https://git
 
 ```bash
 # Interactive (recommended for local dev)
-pc login
+pc auth login
 pc target -o "my-org" -p "my-project"
 
 # Service account (recommended for CI/CD)
@@ -48,7 +48,7 @@ Check status: `pc auth status` · `pc target --show`
 
 ### Authenticate from an agent session (no key yet)
 
-From an agent, always use `pc auth login --json`, not plain `pc login`. It works for users with no Pinecone account too. Check `pc auth status` first; if the CLI is already authenticated, skip the login.
+From an agent, always use `pc auth login --json`. It works for users with no Pinecone account too. Check `pc auth status` first; if the CLI is already authenticated, skip the login.
 
 1. Run `pc auth login --json`. It returns `{"status":"pending","url":"https://login.pinecone.io/...","session_id":...}` and starts a background listener for the localhost callback.
 2. Show the URL to the user. They log in or create an account in the browser. New accounts get a free organization and a `Default` project automatically.
@@ -69,7 +69,7 @@ The browser must be on the same machine as the agent, because the callback is to
 
 ### Authenticating the CLI does not set `PINECONE_API_KEY`
 
-`pc login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
+`pc auth login` authenticates the CLI tool itself — it does **not** set `PINECONE_API_KEY` in your environment. Python scripts, Node.js SDKs, and other tools that use the Pinecone SDK need `PINECONE_API_KEY` set separately.
 
 Once the CLI is authenticated and targeted, write a key to a gitignored `.env` file in the project root (where scripts run and Cursor's `envFile` points), without printing it. Run from the project root, which also holds the `.gitignore`.
 

@@ -7,10 +7,14 @@
 **"Not authenticated" or "Invalid credentials"**
 ```bash
 pc auth status
-pc logout
-pc login
+pc auth logout
+pc auth login
 pc target -o "my-org" -p "my-project"
 ```
+
+`pc login` and `pc logout` are aliases for `pc auth login` and `pc auth logout`.
+
+From an agent session, log in with `pc auth login --json` instead. See the "Authenticate from an agent session" steps in the `pinecone-cli` skill (`SKILL.md`).
 
 **Service account can't access resources**
 ```bash
@@ -100,7 +104,7 @@ pc backup list --index-name my-index
 ## Best Practices
 
 ### Use the right auth method
-- **Interactive dev**: `pc login`
+- **Interactive dev**: `pc auth login`
 - **CI/CD pipelines**: service accounts
 - **Quick testing**: `pc api-key create -n "my-key" --store`
 
