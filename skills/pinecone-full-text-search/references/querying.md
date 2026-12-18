@@ -75,6 +75,21 @@ score_by=[{
 
 Single-term prefix wildcards (`auto*`) are **not** supported. Use phrase prefix instead: `"machine lea"*` (phrase must contain at least two terms; only the last is matched as prefix).
 
+#### Match-all — unfiltered results up to `top_k`
+
+To populate an initial view before a user enters a query, or return an unfiltered list of documents, use `query_string` with `query: "*"` and omit `filter`:
+
+```python
+resp = idx.documents.search(
+    namespace=NAMESPACE,
+    top_k=10,
+    score_by=[{"type": "query_string", "query": "*"}],
+    include_fields=["*"],
+)
+```
+
+This returns up to `top_k` documents from the namespace in **arbitrary order**, not relevance-ranked keyword results. The standalone `"*"` is a supported match-all query, distinct from unsupported single-term prefix wildcards such as `auto*`. No synthetic field, sentinel value, or schema change is needed.
+
 ### 3. `dense_vector` — score against a stored dense vector
 
 ```python
