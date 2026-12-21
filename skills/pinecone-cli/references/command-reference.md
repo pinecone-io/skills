@@ -220,7 +220,6 @@ pc api-key delete -i key-abc123
 Available on all commands:
 - `-h, --help` — Show help
 - `-j, --json` — JSON output (great for scripting)
-- `-q, --quiet` — Suppress output
 - `--timeout` — Command timeout (default: 60s, 0 to disable)
 
 ## Exit Codes
